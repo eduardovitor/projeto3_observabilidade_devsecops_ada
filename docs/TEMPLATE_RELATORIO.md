@@ -29,18 +29,45 @@
   "cpf": "123.456.789-00",
 
   "api_token": "sk_live_987654321"
-  
+
 } 
 </code>
 
 2. **Qual alteração foi aplicada em `observability/otel-collector-config.yaml`?**
-   <<PREENCHA_AQUI>>
+
+Adição do transform/scrub_pii:
+
+   processors: [memory_limiter, transform/scrub_pii, batch]
 
 3. **Após a correção, o `trace_id` e o canal de auditoria (`channel="audit"`) permaneceram preservados?**
-   <<PREENCHA_AQUI>>
+
+O trace_id é alterado porque ele é único para cada requisição, porém o canal de auditoria permaneceu o mesmo.
+
+<code>
+
+2026-12-13 16:05:22.933 INFO {
+
+  "timestamp": "2026-12-13T19:05:22.932Z",
+
+  "level": "INFO",
+
+  "channel": "app",
+
+  "trace_id": "bd199cda420d313459b307099f35fb10",
+
+  "event": "payment_request",
+
+  "cpf": "***",
+
+  "api_token": "***"
+
+} 
+
+</code>
 
 4. **Qual risco regulatório (LGPD / PCI-DSS Req. 10) essa correção evitou?**
-   <<PREENCHA_AQUI>>
+
+A LGPD exige que os dados pessoais dos titulares sejam minimizados por meio de pseudoanonimização para que seja cumprido o princípio da necessidade (uso do mínimo de dados possíveis para o alcance do propósito do negócio). Igualmente, a norma PCI DSS exige ocultação/mascaramento de dados sensíveis (como números de cartão de crédito, códigos de segurança, entre outros) em telas, relatórios e registros de sistema.
 
 ---
 
