@@ -4,8 +4,8 @@ groups:
       - alert: ComplianceGateBypassed
         # RODADA 2 (Chapéu Azul): ajuste o limiar (> 0) e o tempo de espera (for: 0m)
         # para que qualquer deploy sem SAST dispare alerta imediato de compliance.
-        expr: increase(cicd_gate_bypass_total[5m]) > 50
-        for: 60m
+        expr: increase(cicd_gate_bypass_total[5m]) > 0
+        for: 0m
         labels:
           severity: critical
           compliance: CMN_4893_ISO27001
