@@ -12,6 +12,8 @@
 
 1. **O que você observou no Loki ao executar o Ataque 1 antes da correção?**
 
+CPF e Token da API expostos na requisição.
+
 <code>
    2026-12-13 16:01:42.582 info {
 
@@ -75,14 +77,23 @@ A LGPD exige que os dados pessoais dos titulares sejam minimizados por meio de p
 
 1. **Consulta TraceQL com prova negativa usada no Tempo para isolar o deploy sem SAST:**
    ```traceql
-   <<PREENCHA_AQUI>>
+
+   { name = "security.sast_scan" } !~ { resource.service.name = "esteira-cicd" && name = "deploy.production" }
+
    ```
 
+   ![Resultado da consulta traceql](prints/consulta_traceql.png)
+
 2. **`trace_id` infrator localizado na execução do Ataque 2:**
-   <<PREENCHA_AQUI>>
+   38cce11bd74e4110db39d18e524d5885
 
 3. **Quais valores foram corrigidos em `observability/alert-rules.yml` e por que alertas de compliance usam `for: 0m`?**
-   <<PREENCHA_AQUI>>
+
+increase(cicd_gate_bypass_total[5m]) > 0.
+
+for: 0m
+
+`cicd_gate_bypass_total` representa o total acumulado de vezes que algum gate (trava de qualidade, segurança, aprovação, testes, etc.) de CI/CD foi ignorado ou contornado (bypass). O increase calcula o aumento da métrica nos últimos cinco minutos (5m) e a condição > 0 disparará o alarme sempre que houver pelo menos 1 ocorrência dentro do intervalo definido (5m). Já o `for: 0m`, o for é um parâmetro para definir o tempo de espera/persistência antes que uma condição verdadeira mude de estado Pending (pendente) para Firing (disparado). Quando o valor de for é 0, isso significa disparo imediato; assim que a expressão increase(...) > 0 for avaliada como verdadeira na primeira coleta/avaliação, o alerta já entra em estado Firing e é enviado para o roteamento de notificações (Slack, PagerDuty, e-mail, SIEM, etc.), sem aguardar confirmação em ciclos seguintes.
 
 ---
 
