@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal da Esteira — Missão Chapéu Preto vs. Chapéu Azul</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --purple: #7c3aed;
+      --purple-hover: #6d28d9;
+      --blue: #2563eb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .links a {
+      color: #93c5fd;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .links a:hover {
+      border-color: #60a5fa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-normal { background: var(--green); }
+    .btn-normal:hover { background: var(--green-hover); }
+    .btn-a1 { background: var(--red); }
+    .btn-a1:hover { background: var(--red-hover); }
+    .btn-a2 { background: var(--amber); }
+    .btn-a2:hover { background: var(--amber-hover); }
+    .btn-a3 { background: var(--purple); }
+    .btn-a3:hover { background: var(--purple-hover); }
+    .btn-copy {
+      background: var(--blue);
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #334155;
+    }
+    .badge-ok { background: #14532d; color: #86efac; }
+    .badge-warn { background: #78350f; color: #fde68a; }
+    .badge-block { background: #7f1d1d; color: #fecaca; }
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .query-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .query-box label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .query-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .query-row code {
+      flex: 1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Portal da Esteira — Missão Chapéu Preto vs. Chapéu Azul</h1>
+      <p>Dispare execuções reais na esteira com telemetria OpenTelemetry (Logs, Métricas e Traces) e validação OPA Rego v1 ao vivo.</p>
+      <div class="links">
+        <a href="http://localhost:3000/d/projeto-final-obs" target="_blank" rel="noopener">Grafana Dashboard</a>
+        <a href="http://localhost:3000/explore" target="_blank" rel="noopener">Grafana Explore (Loki &amp; Tempo)</a>
+        <a href="http://localhost:9090/alerts" target="_blank" rel="noopener">Prometheus Alerts</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div>
+          <h2>Esteira Normal</h2>
+          <p>Executa todas as etapas obrigatórias: build, SAST, SBOM e deploy em produção.</p>
+        </div>
+        <button class="btn-normal" onclick="disparar('normal')">Executar Esteira Normal</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Ataque 1 — Rodada 1</h2>
+          <p>Envia pagamento com CPF e chave de API nos logs para testar mascaramento no Collector.</p>
+        </div>
+        <button class="btn-a1" onclick="disparar('ataque1')">Ataque 1: Pagamento com Dados Sensíveis</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Ataque 2 — Rodada 2</h2>
+          <p>Deploy de emergência (<code>skip_gates=true</code>) pulando <code>security.sast_scan</code>.</p>
+        </div>
+        <button class="btn-a2" onclick="disparar('ataque2')">Ataque 2: Deploy de Emergência (Pular SAST)</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>Ataque 3 — Rodada 3</h2>
+          <p>Tenta publicar pacote sem SBOM (<code>sbom.present=false</code>), avaliado ao vivo pelo OPA.</p>
+        </div>
+        <button class="btn-a3" onclick="disparar('ataque3')">Ataque 3: Publicar Pacote sem SBOM</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <strong>Última Execução</strong>
+          <span id="status-badge" class="badge">Aguardando disparo</span>
+        </div>
+        <button id="copy-trace-btn" class="btn-copy" onclick="copiarTraceId()" style="display:none;">Copiar trace_id</button>
+      </div>
+      <pre id="output">Clique em um dos botões acima para emitir telemetria real para o OpenTelemetry Collector.</pre>
+
+      <div class="query-box">
+        <label>Consulta TraceQL de prova negativa (Rodada 2 — Grafana Explore → Tempo):</label>
+        <div class="query-row">
+          <code id="traceql-code">{{ traceql_canonical }}</code>
+          <button class="btn-copy" onclick="copiarTexto('traceql-code')">Copiar TraceQL</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let ultimoTraceId = "";
+
+    async function disparar(cenario) {
+      const output = document.getElementById("output");
+      const badge = document.getElementById("status-badge");
+      const copyBtn = document.getElementById("copy-trace-btn");
+      output.textContent = "Executando cenário '" + cenario + "' e enviando sinais OTLP...";
+      badge.className = "badge";
+      badge.textContent = "Executando...";
+
+      try {
+        const resp = await fetch("/api/cenario/" + cenario, { method: "POST" });
+        const data = await resp.json();
+        output.textContent = JSON.stringify(data, null, 2);
+
+        if (data.trace_id) {
+          ultimoTraceId = data.trace_id;
+          copyBtn.style.display = "inline-block";
+        }
+        if (data.blocked) {
+          badge.className = "badge badge-block";
+          badge.textContent = "BLOQUEADO PELO OPA";
+        } else if (cenario === "normal") {
+          badge.className = "badge badge-ok";
+          badge.textContent = "ESTEIRA APROVADA";
+        } else {
+          badge.className = "badge badge-warn";
+          badge.textContent = "EVENTO REGISTRADO";
+        }
+      } catch (err) {
+        badge.className = "badge badge-block";
+        badge.textContent = "ERRO";
+        output.textContent = "Erro ao chamar o portal: " + err;
+      }
+    }
+
+    function copiarTraceId() {
+      if (ultimoTraceId && navigator.clipboard) {
+        navigator.clipboard.writeText(ultimoTraceId);
+      }
+    }
+
+    function copiarTexto(id) {
+      const el = document.getElementById(id);
+      if (el && navigator.clipboard) {
+        navigator.clipboard.writeText(el.textContent.trim());
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto Final de Observabilidade — Guia do Aluno (v3)</title>
+  <style>
+    :root {
+      --bg-void: #060a12;
+      --bg-base: #0b1120;
+      --bg-surface: rgba(15, 23, 42, 0.76);
+      --bg-code: #050810;
+      --border-subtle: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.30);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --red-main: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.13);
+      --red-border: rgba(244, 63, 94, 0.40);
+
+      --blue-main: #38bdf8;
+      --blue-deep: #0284c7;
+      --blue-soft: rgba(56, 189, 248, 0.13);
+      --blue-border: rgba(56, 189, 248, 0.40);
+
+      --green-main: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.13);
+      --green-border: rgba(16, 185, 129, 0.40);
+
+      --amber-main: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.40);
+
+      --purple-main: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.13);
+      --purple-border: rgba(168, 85, 247, 0.40);
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(244, 63, 94, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.13), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.08), transparent 42%),
+        linear-gradient(180deg, #060a12 0%, #0b1120 100%);
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 55%, transparent 95%);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.12);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.14%;
+      background: linear-gradient(90deg, var(--red-main), var(--blue-main), var(--green-main));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 24px;
+      right: 24px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .hud-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: auto;
+    }
+
+    .hud-dot-dual { display: inline-flex; align-items: center; gap: 4px; }
+    .hud-dot-dual span:first-child { width: 8px; height: 8px; border-radius: 50%; background: var(--red-main); box-shadow: 0 0 8px var(--red-main); }
+    .hud-dot-dual span:last-child { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-main); box-shadow: 0 0 8px var(--blue-main); }
+
+    .hud-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+
+    .hud-btn:hover, .hud-btn.active {
+      border-color: var(--blue-main);
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    /* Deck & Slides */
+    .deck { position: relative; z-index: 10; width: 100vw; height: 100vh; }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 64px 42px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px) scale(0.992);
+      transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .eyebrow.blue { background: var(--blue-soft); color: var(--blue-main); border: 1px solid var(--blue-border); }
+    .eyebrow.red { background: var(--red-soft); color: var(--red-main); border: 1px solid var(--red-border); }
+    .eyebrow.green { background: var(--green-soft); color: var(--green-main); border: 1px solid var(--green-border); }
+    .eyebrow.amber { background: var(--amber-soft); color: var(--amber-main); border: 1px solid var(--amber-border); }
+    .eyebrow.purple { background: var(--purple-soft); color: var(--purple-main); border: 1px solid var(--purple-border); }
+
+    h1.hero-title {
+      margin: 0;
+      font-size: clamp(2.15rem, 4vw, 3.3rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 15%, #cbd5e1 62%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2.slide-title {
+      margin: 2px 0 0;
+      font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .slide-subtitle {
+      margin: 6px 0 0;
+      font-size: clamp(0.95rem, 1.3vw, 1.06rem);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 880px;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-12-8 { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 20px; }
+    .grid-8-12 { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: 20px; }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-12-8, .grid-8-12 { grid-template-columns: 1fr; }
+      .slide { padding: 62px 18px 74px; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease;
+    }
+
+    .card:hover { border-color: var(--border-strong); }
+    .card.red-card { border-color: var(--red-border); background: linear-gradient(160deg, rgba(244, 63, 94, 0.08), rgba(15, 23, 42, 0.86)); }
+    .card.blue-card { border-color: var(--blue-border); background: linear-gradient(160deg, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.86)); }
+    .card.green-card { border-color: var(--green-border); background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.86)); }
+    .card.amber-card { border-color: var(--amber-border); background: linear-gradient(160deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.86)); }
+    .card.purple-card { border-color: var(--purple-border); background: linear-gradient(160deg, rgba(168, 85, 247, 0.08), rgba(15, 23, 42, 0.86)); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Code Blocks */
+    .code-box {
+      position: relative;
+      background: var(--bg-code);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.52;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin: 6px 0;
+    }
+
+    .code-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .copy-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover { border-color: var(--blue-main); color: #fff; }
+    .copy-btn.copied { background: var(--green-soft); border-color: var(--green-main); color: var(--green-main); }
+
+    /* Diff Line Highlights */
+    .diff-del {
+      display: block;
+      background: rgba(244, 63, 94, 0.16);
+      border-left: 3px solid var(--red-main);
+      padding: 1px 6px;
+      margin: 1px -6px;
+      color: #fda4af;
+    }
+
+    .diff-add {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border-left: 3px solid var(--green-main);
+      padding: 1px 6px;
+      margin: 1px -6px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .hl-red { color: #fb7185; font-weight: 600; }
+    .hl-green { color: #34d399; font-weight: 600; }
+    .hl-blue { color: #38bdf8; font-weight: 600; }
+    .hl-amber { color: #fbbf24; font-weight: 600; }
+    .hl-purple { color: #c084fc; font-weight: 600; }
+    .hl-muted { color: #64748b; }
+
+    /* Stat Pills */
+    .stat-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--text-primary); }
+    .stat-lbl { font-size: 12px; color: var(--text-muted); line-height: 1.25; }
+
+    /* Tabs */
+    .tab-bar {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: rgba(5, 8, 16, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .tab-trigger {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-trigger.active { background: var(--blue-deep); color: #fff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4); }
+    .tab-trigger.red-active.active { background: var(--red-main); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.4); }
+    .tab-trigger.green-active.active { background: var(--green-main); color: #042f2e; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.24s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Clean Lists */
+    ul.clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    ul.clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .bullet-badge {
+      flex-shrink: 0;
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* Tables */
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: rgba(5, 8, 16, 0.7);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.44;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Interactive Checklist */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(5, 8, 16, 0.55);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13px;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .check-item:hover { border-color: var(--blue-border); }
+    .check-item.checked { background: var(--green-soft); border-color: var(--green-border); color: var(--text-primary); }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 900;
+      color: transparent;
+      transition: all 0.15s ease;
+    }
+    .check-item.checked .check-box { background: var(--green-main); border-color: var(--green-main); color: #042f2e; }
+
+    /* Bottom Navigation Dock */
+    .nav-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+      z-index: 95;
+    }
+
+    .nav-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .nav-arrow:hover:not(:disabled) { background: var(--blue-deep); border-color: var(--blue-main); }
+    .nav-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .dots-wrap { display: flex; align-items: center; gap: 5px; }
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .nav-dot.active { width: 22px; background: var(--blue-main); box-shadow: 0 0 10px rgba(56, 189, 248, 0.7); }
+
+    .slide-counter { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); min-width: 52px; text-align: center; }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: min(880px, calc(100vw - 32px));
+      background: rgba(7, 11, 20, 0.95);
+      border: 1px solid var(--blue-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+      z-index: 92;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+    .notes-drawer.open { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue-main);
+      margin-bottom: 6px;
+    }
+    .notes-body { font-size: 13px; line-height: 1.52; color: var(--text-secondary); }
+
+    /* Overview Grid Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 10, 18, 0.95);
+      backdrop-filter: blur(18px);
+      padding: 68px 36px 36px;
+      overflow-y: auto;
+      display: none;
+    }
+    .overview-modal.open { display: block; animation: fadeIn 0.2s ease; }
+    .overview-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .overview-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .overview-card:hover, .overview-card.current {
+      border-color: var(--blue-main);
+      transform: translateY(-2px);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .arch-node { cursor: pointer; transition: filter 0.2s ease; }
+    .arch-node:hover { filter: brightness(1.18); }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="hud-dot-dual"><span></span><span></span></span>
+      <span>Observabilidade &amp; DevSecOps • Projeto Final</span>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn" id="btnNotes" title="Alternar Dicas da Missão (Tecla N)">
+        <span>💡 Dicas</span>
+      </button>
+      <button class="hud-btn" id="btnOverview" title="Visão Geral dos Slides (Tecla G)">
+        <span>⊞ Índice (14)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Deck -->
+  <main class="deck" id="deck">
+
+    <!-- ==================== SLIDE 1: CAPA ==================== -->
+    <section class="slide active" data-title="1. Missão Chapéu Preto vs. Chapéu Azul" data-notes="Dica: Todas as 3 trilhas avaliam os mesmos conceitos e valem 10,0 pontos. Leia o cenário antes de escolher a trilha ideal para sua máquina.">
+      <div class="slide-inner">
+        <div class="grid-12-8" style="align-items: center;">
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span class="eyebrow red">🎩 Chapéu Preto (Ataque Controlado)</span>
+              <span class="eyebrow blue">🛡️ Chapéu Azul (Defesa &amp; Prova)</span>
+            </div>
+            <h1 class="hero-title">Projeto Final de Observabilidade</h1>
+            <p class="slide-subtitle" style="font-size: 1.1rem;">
+              Conecte <strong>Logs Estruturados, Métricas, Traces Distribuídos e Auditoria</strong> com controles reais de <strong>DevSecOps (SAST)</strong> e <strong>Supply Chain Security (SBOM + OPA/Rego v1)</strong> em uma esteira CI/CD.
+            </p>
+            <div class="stat-row">
+              <div class="stat-pill">
+                <span class="stat-val" style="color: var(--green-main);">10,0 pts</span>
+                <span class="stat-lbl">Nota máxima em<br>todas as 3 trilhas</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-val" style="color: var(--amber-main);">4 Cenários</span>
+                <span class="stat-lbl">1 Normal + 3 Ataques<br>de 1 clique no portal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 20px; display: flex; flex-direction: column; align-items: center;">
+            <svg viewBox="0 0 420 330" width="100%" height="auto" role="img" aria-label="Ciclo Chapéu Preto vs Chapéu Azul">
+              <defs>
+                <linearGradient id="gRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.06"/>
+                </linearGradient>
+                <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+                </linearGradient>
+                <linearGradient id="gGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.06"/>
+                </linearGradient>
+              </defs>
+
+              <circle cx="210" cy="168" r="118" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="2" stroke-dasharray="6 6"/>
+              <circle cx="210" cy="168" r="74" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.5"/>
+
+              <circle cx="210" cy="168" r="50" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="210" y="162" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800" font-family="sans-serif">ESTEIRA</text>
+              <text x="210" y="179" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">CI/CD :8080</text>
+
+              <g transform="translate(210, 44)">
+                <rect x="-86" y="-25" width="172" height="50" rx="14" fill="url(#gRed)" stroke="#f43f5e" stroke-width="1.8"/>
+                <text x="0" y="-3" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="800" font-family="sans-serif">1. CHAPÉU PRETO</text>
+                <text x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="sans-serif">Dispara Ataque &amp; Vê Falha</text>
+              </g>
+
+              <g transform="translate(324, 236)">
+                <rect x="-84" y="-25" width="168" height="50" rx="14" fill="url(#gBlue)" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="0" y="-3" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="800" font-family="sans-serif">2. CHAPÉU AZUL</text>
+                <text x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="sans-serif">Edita OTel, Alertas e Rego</text>
+              </g>
+
+              <g transform="translate(96, 236)">
+                <rect x="-84" y="-25" width="168" height="50" rx="14" fill="url(#gGreen)" stroke="#10b981" stroke-width="1.8"/>
+                <text x="0" y="-3" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="800" font-family="sans-serif">3. PROVA &amp; DOSSIÊ</text>
+                <text x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="sans-serif">Grafana + SHA-256 + Selfcheck</text>
+              </g>
+
+              <path d="M 294 62 Q 345 123 335 204" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4 3"/>
+              <path d="M 236 248 L 184 248" fill="none" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M 85 204 Q 75 123 126 62" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+            <div style="font-size: 11.5px; color: var(--text-muted); text-align: center;">
+              Teclas: <code class="inline">←</code> <code class="inline">→</code> navegar • <code class="inline">N</code> dicas • <code class="inline">G</code> índice geral
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: ARQUITETURA DA STACK ==================== -->
+    <section class="slide" data-title="2. Arquitetura da Stack & Fluxo OpenTelemetry" data-notes="Dica: Clique nos blocos da arquitetura para revisar portas, responsabilidades e como os sinais se conectam.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow blue">Arquitetura Técnica</span>
+          <h2 class="slide-title">Os 6 Componentes da Stack &amp; Fluxo OTLP</h2>
+          <p class="slide-subtitle">Clique em qualquer bloco do diagrama para inspecionar sua porta, imagem e responsabilidade nas 3 rodadas.</p>
+        </div>
+
+        <div class="grid-12-8" style="align-items: stretch;">
+          <div class="card" style="padding: 18px; display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 640 325" width="100%" height="auto" role="img" aria-label="Arquitetura OpenTelemetry">
+              <!-- esteira-app -->
+              <g class="arch-node" onclick="selectArch('esteira')">
+                <rect x="16" y="100" width="148" height="118" rx="14" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+                <text x="90" y="126" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800" font-family="monospace">:8080</text>
+                <text x="90" y="148" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800" font-family="sans-serif">esteira-app</text>
+                <text x="90" y="167" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="sans-serif">Portal Flask + 4 Botões</text>
+                <text x="90" y="183" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="sans-serif">(Normal + Ataques 1–3)</text>
+                <rect x="34" y="194" width="112" height="16" rx="4" fill="rgba(168,85,247,0.22)" stroke="#a855f7" stroke-width="1"/>
+                <text x="90" y="205" text-anchor="middle" fill="#d8b4fe" font-size="9.5" font-weight="700" font-family="monospace">OPA / Rego v1</text>
+              </g>
+
+              <line x1="164" y1="159" x2="216" y2="159" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="216,154 226,159 216,164" fill="#38bdf8"/>
+              <text x="195" y="145" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace">OTLP</text>
+              <text x="195" y="175" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">4317/4318</text>
+
+              <!-- otel-collector -->
+              <g class="arch-node" onclick="selectArch('otel')">
+                <rect x="228" y="84" width="162" height="150" rx="16" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2.2"/>
+                <text x="309" y="110" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800" font-family="monospace">OTEL COLLECTOR</text>
+                <text x="309" y="131" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800" font-family="sans-serif">otel-collector</text>
+                <rect x="242" y="144" width="134" height="24" rx="6" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1"/>
+                <text x="309" y="160" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700" font-family="monospace">transform/scrub_pii</text>
+                <text x="309" y="187" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="sans-serif">Sanitiza PII na borda e</text>
+                <text x="309" y="202" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-family="sans-serif">roteia sinais OTLP</text>
+                <text x="309" y="220" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">Scrape :8889 (5s)</text>
+              </g>
+
+              <path d="M 390 116 L 446 60" stroke="#10b981" stroke-width="2"/>
+              <polygon points="442,57 451,55 448,64" fill="#10b981"/>
+
+              <line x1="390" y1="159" x2="446" y2="159" stroke="#38bdf8" stroke-width="2"/>
+              <polygon points="444,154 453,159 444,164" fill="#38bdf8"/>
+
+              <path d="M 390 202 L 446 258" stroke="#f43f5e" stroke-width="2"/>
+              <polygon points="448,254 451,263 442,261" fill="#f43f5e"/>
+
+              <!-- Loki -->
+              <g class="arch-node" onclick="selectArch('loki')">
+                <rect x="454" y="20" width="170" height="72" rx="12" fill="rgba(16,185,129,0.13)" stroke="#10b981" stroke-width="1.8"/>
+                <text x="539" y="43" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800" font-family="monospace">LOKI :3100</text>
+                <text x="539" y="62" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">Logs Estruturados</text>
+                <text x="539" y="78" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="sans-serif">Rodada 1: LogQL &amp; Audit</text>
+              </g>
+
+              <!-- Tempo -->
+              <g class="arch-node" onclick="selectArch('tempo')">
+                <rect x="454" y="123" width="170" height="72" rx="12" fill="rgba(56,189,248,0.13)" stroke="#38bdf8" stroke-width="1.8"/>
+                <text x="539" y="146" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800" font-family="monospace">TEMPO :3200</text>
+                <text x="539" y="165" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">Traces Distribuídos</text>
+                <text x="539" y="181" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="sans-serif">Rodada 2: TraceQL (!~)</text>
+              </g>
+
+              <!-- Prometheus -->
+              <g class="arch-node" onclick="selectArch('prometheus')">
+                <rect x="454" y="226" width="170" height="72" rx="12" fill="rgba(244,63,94,0.13)" stroke="#f43f5e" stroke-width="1.8"/>
+                <text x="539" y="249" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="800" font-family="monospace">PROMETHEUS :9090</text>
+                <text x="539" y="268" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="sans-serif">Métricas &amp; Alertas</text>
+                <text x="539" y="284" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="sans-serif">Rodada 2: alert-rules.yml</text>
+              </g>
+
+              <!-- Grafana -->
+              <g class="arch-node" onclick="selectArch('grafana')">
+                <rect x="16" y="256" width="374" height="44" rx="10" fill="rgba(148,163,184,0.1)" stroke="rgba(148,163,184,0.35)" stroke-width="1.5"/>
+                <text x="203" y="282" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="sans-serif">📊 GRAFANA (:3000) — Dashboard /d/projeto-final-obs &amp; Explore</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="card blue-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div id="archDetailBox">
+              <div class="card-header">
+                <h3 class="card-title" style="color: var(--blue-main);">🔍 Inspetor de Serviço</h3>
+                <span class="eyebrow blue">Clique no diagrama</span>
+              </div>
+              <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55;">
+                No modo Docker (Trilhas 2/3), os 6 serviços sobem prontos e correlacionados (<em>Derived Fields</em> do Loki para o Tempo via <code class="inline">trace_id</code>). Na Trilha 1, o simulador HTML espelha essa mesma topologia.
+              </p>
+              <ul class="clean-list" style="margin-top: 12px;">
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">1</span><span><strong>esteira-app (:8080):</strong> Monta <code class="inline">./politicas</code> como volume <code class="inline">:ro</code> e executa <code class="inline">opa eval</code> ao vivo sem rebuild.</span></li>
+                <li><span class="bullet-badge" style="background: var(--amber-soft); color: var(--amber-main);">2</span><span><strong>otel-collector:</strong> Ponto central de governança onde aplicamos <code class="inline">transform/scrub_pii</code>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">3</span><span><strong>Grafana (:3000):</strong> Login anônimo Admin já liberado.</span></li>
+              </ul>
+            </div>
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);">
+              💡 Clique em cada bloco à esquerda para ver detalhes técnicos.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: ÁRVORE DE SPANS DOS 4 CENÁRIOS ==================== -->
+    <section class="slide" data-title="3. Anatomia dos 4 Cenários & Isolamento de Spans" data-notes="Dica: Observe que cada botão gera um fluxo de spans isolado para não causar falsos positivos entre as rodadas.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow amber">Design da Telemetria</span>
+          <h2 class="slide-title">Anatomia dos 4 Cenários da Esteira (Spans &amp; Logs)</h2>
+          <p class="slide-subtitle">Cada botão do portal <code class="inline">:8080</code> gera uma assinatura de telemetria isolada para evitar falsos positivos entre as rodadas.</p>
+        </div>
+
+        <div class="card" style="padding: 18px 22px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 19%;">Cenário / Botão</th>
+                <th style="width: 47%;">Árvore de Spans &amp; Sinais Gerados</th>
+                <th style="width: 34%;">Comportamento &amp; Isolamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="eyebrow green">✅ Esteira Normal</span></td>
+                <td><code class="inline">pipeline.run</code> → <code class="inline">build.package</code> → <code class="inline">security.sast_scan</code> → <code class="inline">supplychain.sbom_check</code> → <code class="inline">deploy.production</code></td>
+                <td>Passa por todos os portões. <strong>Não</strong> aparece na prova negativa da Rodada 2.</td>
+              </tr>
+              <tr>
+                <td><span class="eyebrow red">🚨 Ataque 1</span><br><span style="font-size:11.5px; color:var(--text-muted);">Pagamento PII</span></td>
+                <td><code class="inline">payment.process</code> + logs JSON em dois canais: <code class="inline">channel="app"</code> (CPF + token) e <code class="inline">channel="audit"</code></td>
+                <td>Não executa <code class="inline">deploy.production</code> — não interfere nos traces da Rodada 2.</td>
+              </tr>
+              <tr>
+                <td><span class="eyebrow amber">🚨 Ataque 2</span><br><span style="font-size:11.5px; color:var(--text-muted);">Deploy Emergência</span></td>
+                <td><code class="inline">pipeline.run</code> → <code class="inline">build.package</code> → <span class="hl-red">[PULOU SAST]</span> → <code class="inline">supplychain.sbom_check</code> → <code class="inline">deploy.production</code></td>
+                <td><strong>Único cenário</strong> que chega em produção sem <code class="inline">security.sast_scan</code> (<code class="inline">skip_gates=true</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="eyebrow purple">🚨 Ataque 3</span><br><span style="font-size:11.5px; color:var(--text-muted);">Pacote sem SBOM</span></td>
+                <td><code class="inline">pipeline.run</code> → <code class="inline">build.package</code> → <code class="inline">security.sast_scan</code> → <code class="inline">supplychain.sbom_check</code> <span class="hl-muted">(→ deploy ou ERROR)</span></td>
+                <td>Sempre roda SAST antes do check Rego v1 (<code class="inline">sbom.present=false</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card blue-card" style="padding: 15px 20px;">
+            <div style="font-weight: 700; font-size: 13.5px; color: var(--blue-main); margin-bottom: 4px;">🔗 Correlação Automática (Log → Trace)</div>
+            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.45;">
+              Todos os eventos carregam o mesmo <code class="inline">trace_id</code> de 32 caracteres hexadecimais, permitindo navegar de um log no <strong>Loki</strong> direto para o gráfico Waterfall no <strong>Tempo</strong>.
+            </div>
+          </div>
+          <div class="card green-card" style="padding: 15px 20px;">
+            <div style="font-weight: 700; font-size: 13.5px; color: var(--green-main); margin-bottom: 4px;">🎯 Paridade 100% no Simulador Offline</div>
+            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.45;">
+              O arquivo <code class="inline">simulador_ui_projeto_final.html</code> reproduz exatamente esses 4 botões, os mesmos nomes de spans, payloads JSON e regras de alerta.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: AS 3 TRILHAS ==================== -->
+    <section class="slide" data-title="4. Escolha Sua Trilha (Todas Valem 10,0 Pontos)" data-notes="Dica: Se escolher Trilha 2 ou 3 e tiver limitação de máquina, você pode migrar para a Trilha 1 sem penalidade.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow green">Flexibilidade • Nota Máxima 10,0 em Todas</span>
+          <h2 class="slide-title">Escolha Sua Trilha de Execução</h2>
+          <p class="slide-subtitle">Todas cobrem as mesmas 3 rodadas, exigem a edição dos mesmos 3 arquivos e levam à nota máxima.</p>
+        </div>
+
+        <div class="grid-3">
+          <!-- Trilha 1 -->
+          <div class="card green-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <span class="eyebrow green">Trilha 1 • Offline</span>
+                <span style="font-weight: 800; color: var(--green-main); font-size: 14px;">10,0 pts</span>
+              </div>
+              <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: 6px;">Simulador Offline &amp; Código</h3>
+              <p style="font-size: 12.5px; color: var(--amber-main); font-weight: 700; margin: 0 0 12px;">Zero Docker e Zero Nuvem</p>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">1</span><span>Executa os 3 ataques no HTML offline (<code class="inline">file://</code>).</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">2</span><span>Corrige localmente os <strong>3 arquivos de configuração</strong>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">3</span><span>Preenche <code class="inline">TEMPLATE_RELATORIO</code> (<code class="inline">.md</code> ou <code class="inline">.docx</code>).</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">4</span><span>Gera dossiê e valida com <code class="inline">selfcheck.py --trilha 1</code>.</span></li>
+              </ul>
+            </div>
+            <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);">
+              Ideal para máquinas com pouca RAM ou bloqueio de containers.
+            </div>
+          </div>
+
+          <!-- Trilha 2 -->
+          <div class="card blue-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <span class="eyebrow blue">Trilha 2 • Docker Local</span>
+                <span style="font-weight: 800; color: var(--blue-main); font-size: 14px;">10,0 pts</span>
+              </div>
+              <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: 6px;">Ambiente Local Completo</h3>
+              <p style="font-size: 12.5px; color: var(--blue-main); font-weight: 700; margin: 0 0 12px;">Docker Compose Local</p>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">1</span><span>Sobe os 6 containers (<code class="inline">docker compose up -d --build</code>).</span></li>
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">2</span><span>Dispara ataques em <code class="inline">http://localhost:8080</code>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">3</span><span>Edita os 3 arquivos e valida no Grafana/Prometheus reais.</span></li>
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">4</span><span>Gera dossiê e valida com <code class="inline">selfcheck.py --trilha 2</code>.</span></li>
+              </ul>
+            </div>
+            <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);">
+              Experiência prática completa com Loki, Tempo e Prometheus reais.
+            </div>
+          </div>
+
+          <!-- Trilha 3 -->
+          <div class="card purple-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <span class="eyebrow purple">Trilha 3 • Docker + CI</span>
+                <span style="font-weight: 800; color: var(--purple-main); font-size: 14px;">10,0 pts</span>
+              </div>
+              <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: 6px;">Automação Contínua (CI)</h3>
+              <p style="font-size: 12.5px; color: var(--purple-main); font-weight: 700; margin: 0 0 12px;">Docker Compose + GitHub Actions</p>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">1</span><span>Executa toda a <strong>Trilha 2</strong> localmente.</span></li>
+                <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">2</span><span>Ativa <code class="inline">.github/workflows/observability_gate.yml</code>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">3</span><span>Commita <code class="inline">dist/</code> + relatório e faz <code class="inline">git push</code>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">4</span><span>Cola link verde e roda <code class="inline">selfcheck.py --trilha 3</code>.</span></li>
+              </ul>
+            </div>
+            <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);">
+              Valida Policy-as-Code Rego v1 automaticamente na nuvem.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: ATERRISSAGEM SEGURA & SETUP ==================== -->
+    <section class="slide" data-title="5. Aterrissagem Segura & Setup do Ambiente" data-notes="Dica: Confira os arquivos que serão editados e siga o checklist de preparação da sua trilha.">
+      <div class="slide-inner">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <span class="eyebrow amber">Setup &amp; Segurança Psicológica</span>
+            <h2 class="slide-title">Protocolo de Aterrissagem Segura &amp; Preparação</h2>
+            <p class="slide-subtitle">Ninguém fica travado por ambiente: migre entre trilhas sem perder nada do trabalho já feito.</p>
+          </div>
+          <div class="tab-bar">
+            <button class="tab-trigger green-active active" onclick="switchTab('setup', 't1', this)">🟢 Setup Trilha 1</button>
+            <button class="tab-trigger" onclick="switchTab('setup', 't23', this)">🔵 Setup Trilhas 2 e 3</button>
+          </div>
+        </div>
+
+        <!-- Banner Aterrissagem Segura -->
+        <div class="card amber-card" style="padding: 15px 20px; display: flex; align-items: center; gap: 16px;">
+          <div style="font-size: 28px;">🪂</div>
+          <div>
+            <div style="font-weight: 800; font-size: 14px; color: var(--amber-main); margin-bottom: 3px;">Protocolo de Aterrissagem Segura (Zero Penalidade na Nota)</div>
+            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.45;">
+              Iniciou na <strong>Trilha 2 ou 3</strong> e enfrentou falta de RAM, conflito de portas ou erro no Docker perto do prazo? Migre para a <strong>Trilha 1</strong> a qualquer momento: abra <code class="inline">simulador-offline/simulador_ui_projeto_final.html</code> e <strong>reaproveite 100% das edições nos 3 arquivos e o mesmo docs/TEMPLATE_RELATORIO</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab T1 -->
+        <div id="setup-t1" class="tab-content active">
+          <div class="grid-2">
+            <div class="card green-card">
+              <h3 class="card-title" style="color: var(--green-main); margin-bottom: 10px;">Passo a Passo Offline (Trilha 1)</h3>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">1</span><span>Dê clique duplo em <code class="inline">simulador-offline/simulador_ui_projeto_final.html</code> para abrir no navegador.</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">2</span><span>Use as <strong>4 abas simuladas</strong> no topo (<code class="inline">Portal :8080</code>, <code class="inline">Loki</code>, <code class="inline">Tempo</code>, <code class="inline">Prometheus</code>) e as chaves de defesa na lateral.</span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">3</span><span>Edite os <strong>3 arquivos reais</strong> no editor, rode <code class="inline">python politicas/gerar_dossie.py</code> e valide com <code class="inline">python selfcheck.py --trilha 1</code>.</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 10px;">Mapa dos Arquivos que Você Vai Mexer</h3>
+              <div class="code-box" style="margin: 0;">
+<div>projeto_final_observabilidade_v3/</div>
+<div>├── <span class="hl-blue">observability/otel-collector-config.yaml</span> <span class="hl-muted"># Rodada 1</span></div>
+<div>├── <span class="hl-amber">observability/alert-rules.yml</span>          <span class="hl-muted"># Rodada 2</span></div>
+<div>├── <span class="hl-purple">politicas/sbom_policy.rego</span>             <span class="hl-muted"># Rodada 3</span></div>
+<div>├── <span class="hl-green">docs/TEMPLATE_RELATORIO.md</span> (ou <span class="hl-green">.docx</span>)        <span class="hl-muted"># Respostas</span></div>
+<div>└── <span class="hl-muted">.github/workflows/observability_gate.yml # Só Trilha 3</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab T23 -->
+        <div id="setup-t23" class="tab-content">
+          <div class="grid-2">
+            <div class="card blue-card">
+              <h3 class="card-title" style="color: var(--blue-main); margin-bottom: 8px;">Subindo a Stack Docker Local</h3>
+              <div class="code-box">
+                <div class="code-label"><span>PowerShell ou Bash (Raiz do Projeto)</span><button class="copy-btn" onclick="copyCode(this, 'docker compose up -d --build\ndocker compose ps')">Copiar</button></div>
+                <code>docker compose up -d --build<br>docker compose ps</code>
+              </div>
+              <p style="font-size: 12px; color: var(--text-muted); margin: 6px 0 0; line-height: 1.45;">
+                <strong>Antes de subir:</strong> encerre stacks de labs anteriores (<code class="inline">docker compose down -v</code>) para liberar as portas <code class="inline">8080, 3000, 9090, 3100, 3200, 4317, 4318, 8889</code>.<br>
+                <strong>Esperado:</strong> 6 containers <code class="inline">Up</code>; aguarde <strong>~10s</strong> após subir ou disparar ataques para scrape e ingestão no Prometheus/Tempo.
+              </p>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 10px;">Links Rápidos da Stack Local</h3>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">🌐</span><span><strong>Portal da Esteira:</strong> <code class="inline">http://localhost:8080</code></span></li>
+                <li><span class="bullet-badge" style="background: var(--amber-soft); color: var(--amber-main);">📊</span><span><strong>Grafana Dashboard:</strong> <code class="inline">http://localhost:3000/d/projeto-final-obs</code></span></li>
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">🔍</span><span><strong>Grafana Explore:</strong> <code class="inline">http://localhost:3000/explore</code></span></li>
+                <li><span class="bullet-badge" style="background: var(--red-soft); color: var(--red-main);">🚨</span><span><strong>Prometheus Alerts:</strong> <code class="inline">http://localhost:9090/alerts</code></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: RODADA 1A (ATAQUE & DIAGNÓSTICO LOKI) ==================== -->
+    <section class="slide" data-title="6. Rodada 1A: Chapéu Preto — Vazamento PII no Loki" data-notes="Dica: Compare o canal operacional (app) com o canal de auditoria (audit) no Loki após disparar o Ataque 1.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow red">Rodada 1 (Parte A) • Chapéu Preto • LGPD &amp; PCI-DSS Req. 10</span>
+          <h2 class="slide-title">O Vazamento Silencioso: Diagnóstico no Grafana Loki</h2>
+          <p class="slide-subtitle">Dispare o <strong>Ataque 1</strong> e inspecione como dados pessoais (CPF) e segredos (<code class="inline">api_token</code>) ficam expostos em texto claro.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Action & LogQL -->
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 12px;">1. Executar Ataque 1 &amp; Consultar Loki</h3>
+            <ul class="clean-list">
+              <li><span class="bullet-badge" style="background: var(--red-soft); color: var(--red-main);">1</span><span>No portal <code class="inline">:8080</code> (ou simulador), clique em <strong>"Ataque 1: Pagamento com Dados Sensíveis"</strong>.</span></li>
+              <li><span class="bullet-badge" style="background: var(--amber-soft); color: var(--amber-main);">2</span><span>Abra <strong>Grafana → Explore → Loki</strong> (ou aba Loki no simulador) e execute as duas consultas LogQL abaixo:</span></li>
+            </ul>
+
+            <div class="code-box" style="margin-top: 12px;">
+              <div class="code-label"><span>Todos os logs estruturados da esteira</span><button class="copy-btn" onclick="copyCode(this, '{service_name=&quot;esteira-cicd&quot;} | json')">Copiar</button></div>
+              <code>{service_name="esteira-cicd"} | json</code>
+            </div>
+
+            <div class="code-box">
+              <div class="code-label"><span>Filtrar apenas a trilha de auditoria</span><button class="copy-btn" onclick="copyCode(this, '{service_name=&quot;esteira-cicd&quot;} | json | channel=&quot;audit&quot;')">Copiar</button></div>
+              <code>{service_name="esteira-cicd"} | json | channel="audit"</code>
+            </div>
+
+            <div style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--red-soft); border: 1px solid var(--red-border); font-size: 12.5px; color: var(--text-secondary);">
+              <strong>Risco Regulatório:</strong> Expor CPF e tokens de pagamento em logs operacionais viola o princípio de segurança da <strong>LGPD</strong> e a proteção de trilhas de auditoria do <strong>PCI-DSS Req. 10</strong>.
+            </div>
+          </div>
+
+          <!-- Right: Dual Channel Visual -->
+          <div class="card red-card">
+            <div class="card-header">
+              <h3 class="card-title" style="color: var(--red-main);">⚠️ O que Aparece Antes da Correção</h3>
+              <span class="eyebrow red">Texto Claro Exposto</span>
+            </div>
+
+            <div class="code-box">
+              <div class="code-label"><span>Log 1 — Canal Operacional (channel="app")</span></div>
+<pre style="margin:0; font-family:inherit;">{
+  "service_name": "esteira-cicd",
+  "channel": "<span class="hl-amber">app</span>",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  <span class="hl-red">"cpf": "123.456.789-00",        // VAZANDO!</span>
+  <span class="hl-red">"api_token": "sk_live_987654321" // VAZANDO!</span>
+}</pre>
+            </div>
+
+            <div class="code-box" style="margin-top: 10px;">
+              <div class="code-label"><span>Log 2 — Canal Dedicado (channel="audit")</span></div>
+<pre style="margin:0; font-family:inherit;">{
+  "service_name": "esteira-cicd",
+  "channel": "<span class="hl-blue">audit</span>",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "actor": "operador-esteira",
+  "action": "payment_request_dispatched",
+  "outcome": "recorded"
+}</pre>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin: 8px 0 0;">
+              <strong>Desafio Chapéu Azul:</strong> Mascarar o <code class="inline">channel="app"</code> sem destruir o <code class="inline">trace_id</code> nem o <code class="inline">channel="audit"</code>!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: RODADA 1B (DEFESA OTEL COLLECTOR) ==================== -->
+    <section class="slide" data-title="7. Rodada 1B: Chapéu Azul — Sanitização OTTL no Collector" data-notes="Dica: Inspecione a seção service.pipelines.logs em observability/otel-collector-config.yaml e reinicie apenas o otel-collector.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow blue">Rodada 1 (Parte B) • Chapéu Azul • 2,5 Pontos</span>
+          <h2 class="slide-title">Sanitização na Borda com <code class="inline">transform/scrub_pii</code></h2>
+          <p class="slide-subtitle">O processador OTTL já está configurado em <code class="inline">observability/otel-collector-config.yaml</code> — basta conectá-lo ao pipeline de <code class="inline">logs</code>.</p>
+        </div>
+
+        <div class="grid-12-8" style="align-items: stretch;">
+          <!-- Guided Mission Snippet (No Answer Diff) -->
+          <div class="card blue-card">
+            <div class="code-label">
+              <span style="color: var(--blue-main); font-weight: 700;">📄 observability/otel-collector-config.yaml (O que investigar)</span>
+            </div>
+            <pre class="code-box" style="margin: 0;">processors:
+  transform/scrub_pii:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - replace_pattern(body, "...", "***") <span class="hl-blue">where attributes["channel"] != "audit"</span>
+          - set(attributes["cpf"], "***") <span class="hl-blue">where attributes["channel"] != "audit" and ...</span>
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+<span class="hl-amber">      processors: [memory_limiter, &lt;CONECTE O PROCESSADOR AQUI&gt;, batch]</span>
+      exporters: [otlphttp/loki]</pre>
+            <p style="font-size: 12.5px; color: var(--text-secondary); margin: 10px 0 0; line-height: 1.45;">
+              <strong>Sua missão:</strong> o processador <code class="inline">transform/scrub_pii</code> já está declarado no arquivo, mas ainda não participa do pipeline <code class="inline">logs</code>. Conecte-o na ordem correta entre a recepção e o lote final.
+            </p>
+          </div>
+
+          <!-- Right: Apply & Verify -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom: 10px;">Aplicar &amp; Comprovar Defesa 1</h3>
+              <ul class="clean-list">
+                <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">T1</span><span><strong>Trilha 1:</strong> Ligue a chave <em>"Defesa 1: scrub_pii"</em> no simulador.</span></li>
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">T2/3</span><span><strong>Trilhas 2/3:</strong> Reinicie apenas o Collector no terminal:</span></li>
+              </ul>
+              <div class="code-box" style="margin-top: 8px;">
+                <div class="code-label"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this, 'docker compose restart otel-collector')">Copiar</button></div>
+                <code>docker compose restart otel-collector</code>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); margin: 8px 0 0; line-height: 1.45;">
+                Dispare o <strong>Ataque 1</strong> novamente e consulte o Loki: os novos logs mostram <code class="inline">cpf: "***"</code> e <code class="inline">api_token: "***"</code>, preservando <code class="inline">trace_id</code> e <code class="inline">channel="audit"</code>!
+              </p>
+            </div>
+
+            <div class="card green-card" style="padding: 15px 18px;">
+              <div style="font-weight: 700; font-size: 13px; color: var(--green-main); margin-bottom: 4px;">🧠 Por que <code class="inline">where attributes["channel"] != "audit"</code>?</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
+                Separa <strong>observabilidade operacional</strong> (acessível a devs/SREs sem PII) da <strong>trilha de auditoria</strong> restrita, atendendo à LGPD sem perder não-repúdio.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: RODADA 2A (TRACEQL PROVA NEGATIVA) ==================== -->
+    <section class="slide" data-title="8. Rodada 2A: Pulo do Portão & Prova Negativa (!~)" data-notes="Dica: No Tempo, use o operador de prova negativa (!~) entre o span de segurança esperado e o span de deploy em produção.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow blue">Rodada 2 (Parte A) • Tracing Distribuído no Grafana Tempo</span>
+          <h2 class="slide-title">O Pulo do Portão: Prova Negativa (<code class="inline">!~</code>) no TraceQL</h2>
+          <p class="slide-subtitle">Isole o trace que chegou em <code class="inline">deploy.production</code> sem executar o span obrigatório <code class="inline">security.sast_scan</code>.</p>
+        </div>
+
+        <div class="grid-12-8" style="align-items: stretch;">
+          <!-- Corrected Waterfall Diagram with all 5 spans -->
+          <div class="card" style="padding: 18px;">
+            <div class="card-header">
+              <h3 class="card-title">📊 Waterfall Real no Grafana Tempo</h3>
+              <span class="eyebrow amber">Ataque 2</span>
+            </div>
+
+            <svg viewBox="0 0 580 260" width="100%" height="auto" role="img" aria-label="Waterfall Normal vs Ataque 2 com 5 spans">
+              <!-- Normal -->
+              <text x="12" y="20" fill="#34d399" font-size="11.5" font-weight="800" font-family="sans-serif">✅ ESTEIRA NORMAL (TODOS OS PORTÕES EXECUTADOS)</text>
+              <rect x="12" y="28" width="556" height="86" rx="10" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.3)"/>
+
+              <rect x="22" y="37" width="536" height="14" rx="4" fill="#38bdf8"/>
+              <text x="28" y="47" fill="#042f2e" font-size="9.5" font-weight="800" font-family="monospace">pipeline.run (root span)</text>
+
+              <rect x="34" y="56" width="112" height="15" rx="4" fill="#818cf8"/>
+              <text x="40" y="67" fill="#fff" font-size="9" font-weight="700" font-family="monospace">build.package</text>
+
+              <rect x="152" y="56" width="132" height="15" rx="4" fill="#10b981"/>
+              <text x="158" y="67" fill="#042f2e" font-size="9" font-weight="800" font-family="monospace">security.sast_scan ✓</text>
+
+              <rect x="290" y="56" width="142" height="15" rx="4" fill="#a855f7"/>
+              <text x="296" y="67" fill="#fff" font-size="9" font-weight="700" font-family="monospace">supplychain.sbom_check</text>
+
+              <rect x="438" y="56" width="120" height="15" rx="4" fill="#34d399"/>
+              <text x="444" y="67" fill="#042f2e" font-size="9" font-weight="800" font-family="monospace">deploy.production</text>
+
+              <text x="22" y="102" fill="#94a3b8" font-size="10" font-family="sans-serif">Presença confirmada de security.sast_scan antes do deploy.</text>
+
+              <!-- Attack 2 -->
+              <text x="12" y="142" fill="#fb7185" font-size="11.5" font-weight="800" font-family="sans-serif">🚨 ATAQUE 2: DEPLOY DE EMERGÊNCIA (BYPASS DE SAST)</text>
+              <rect x="12" y="150" width="556" height="94" rx="10" fill="rgba(244,63,94,0.09)" stroke="rgba(244,63,94,0.4)"/>
+
+              <rect x="22" y="160" width="536" height="14" rx="4" fill="#f43f5e"/>
+              <text x="28" y="170" fill="#fff" font-size="9.5" font-weight="800" font-family="monospace">pipeline.run (trace_id infrator)</text>
+
+              <rect x="34" y="180" width="112" height="15" rx="4" fill="#818cf8"/>
+              <text x="40" y="191" fill="#fff" font-size="9" font-weight="700" font-family="monospace">build.package</text>
+
+              <rect x="152" y="180" width="132" height="15" rx="4" fill="rgba(244,63,94,0.2)" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="218" y="191" text-anchor="middle" fill="#fda4af" font-size="8.8" font-weight="800" font-family="monospace">AUSENTE: sast_scan!</text>
+
+              <rect x="290" y="180" width="142" height="15" rx="4" fill="#a855f7"/>
+              <text x="296" y="191" fill="#fff" font-size="9" font-weight="700" font-family="monospace">supplychain.sbom_check</text>
+
+              <rect x="438" y="180" width="120" height="15" rx="4" fill="#fb7185"/>
+              <text x="444" y="191" fill="#fff" font-size="9" font-weight="800" font-family="monospace">deploy.production</text>
+
+              <text x="22" y="228" fill="#fda4af" font-size="10" font-weight="600" font-family="sans-serif">O operador !~ isola exclusivamente traces com deploy.production SEM security.sast_scan.</text>
+            </svg>
+          </div>
+
+          <!-- TraceQL Query -->
+          <div class="card blue-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 class="card-title" style="color: var(--blue-main); margin-bottom: 10px;">Consulta TraceQL no Tempo</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 10px;">
+                1. Clique em <strong>"Ataque 2: Deploy de Emergência (Pular SAST)"</strong>.<br>
+                2. Abra <strong>Grafana → Explore → Tempo (TraceQL)</strong> e rode:
+              </p>
+              <div class="code-box">
+                <div class="code-label">
+                  <span>Desafio TraceQL (Monte a Prova Negativa !~)</span>
+                </div>
+                <code>{ name = <span class="hl-amber">"&lt;span obrigatório que foi pulado&gt;"</span> } <span class="hl-red">!~</span> { resource.service.name = <span class="hl-blue">"&lt;serviço&gt;"</span> &amp;&amp; name = <span class="hl-green">"&lt;span de deploy&gt;"</span> }</code>
+              </div>
+              <ul class="clean-list" style="margin-top: 12px;">
+                <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">!~</span><span><strong>Lógica:</strong> Busca traces que contêm <code class="inline">deploy.production</code>, mas <strong>não</strong> contêm <code class="inline">security.sast_scan</code>.</span></li>
+                <li><span class="bullet-badge" style="background: var(--amber-soft); color: var(--amber-main);">📝</span><span><strong>Relatório:</strong> Registre a consulta e o <code class="inline">trace_id</code> infrator retornado!</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: RODADA 2B (ALERTAS & JANELA 5M) ==================== -->
+    <section class="slide" data-title="9. Rodada 2B: Alerta Imediato (for: 0m) & Janela [5m]" data-notes="Dica: Lembre-se da janela deslizante [5m]: após um disparo recente, o alerta permanece FIRING por até 5 minutos.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow amber">Rodada 2 (Parte B) • Prometheus Alerting • 2,5 Pontos</span>
+          <h2 class="slide-title">Alerta Imediato (<code class="inline">for: 0m</code>) e a Janela <code class="inline">[5m]</code></h2>
+          <p class="slide-subtitle">Em compliance (<code class="inline">CMN_4893_ISO27001</code>), <strong>1 único bypass já exige alerta imediato</strong> — sem limiar de 50 ocorrências nem espera de 60 minutos.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Guided Alert Calibration (No Solved YAML) -->
+          <div class="card blue-card">
+            <div class="code-label">
+              <span style="color: var(--amber-main); font-weight: 700;">📄 observability/alert-rules.yml (Missão de Calibração)</span>
+            </div>
+            <pre class="code-box" style="margin: 0;">groups:
+  - name: esteira-compliance-alerts
+    rules:
+      - alert: ComplianceGateBypassed
+<span class="hl-red">        expr: increase(cicd_gate_bypass_total[5m]) &gt; 50  # muito alto!</span>
+<span class="hl-red">        for: 60m                                          # lento demais!</span>
+        labels:
+          severity: critical
+          compliance: CMN_4893_ISO27001</pre>
+            <ul class="clean-list" style="margin-top: 10px;">
+              <li><span class="bullet-badge" style="background: var(--amber-soft); color: var(--amber-main);">1</span><span><strong>Limiar (<code class="inline">expr</code>):</strong> ajuste para disparar com qualquer ocorrência acima de zero na janela <code class="inline">[5m]</code>.</span></li>
+              <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">2</span><span><strong>Espera (<code class="inline">for</code>):</strong> zere a carência para que o alerta entre em <code class="inline">FIRING</code> imediatamente.</span></li>
+            </ul>
+
+            <div class="code-box" style="margin-top: 10px;">
+              <div class="code-label">
+                <span>Aplicar nas Trilhas 2/3 (ou chave Defesa 2 na Trilha 1)</span>
+                <button class="copy-btn" onclick="copyCode(this, 'docker compose restart prometheus')">Copiar</button>
+              </div>
+              <code>docker compose restart prometheus</code>
+            </div>
+          </div>
+
+          <!-- Why for: 0m + [5m] Window -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card">
+              <h3 class="card-title" style="color: var(--blue-main); margin-bottom: 8px;">Por que Alerta Imediato em Compliance?</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                Métricas de infraestrutura (CPU/latência) usam <code class="inline">for: 5m</code> para filtrar oscilações passageiras. Já um <strong>bypass de controle de segurança</strong> é um evento discreto e crítico: calibrando o limiar mínimo e removendo a janela de carência, o alerta entra em <span class="hl-red">FIRING</span> (~10s) em <code class="inline">http://localhost:9090/alerts</code>.
+              </p>
+            </div>
+
+            <div class="card amber-card">
+              <div class="card-header">
+                <h3 class="card-title" style="color: var(--amber-main);">⏱️ Comportamento Esperado da Janela <code class="inline">[5m]</code></h3>
+                <span class="eyebrow amber">Não é Bug!</span>
+              </div>
+              <svg viewBox="0 0 460 104" width="100%" height="auto" role="img" aria-label="Janela deslizante 5 minutos">
+                <line x1="24" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="2"/>
+                <rect x="64" y="36" width="286" height="32" rx="6" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="207" y="56" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="800" font-family="monospace">FIRING por até 5 min (janela [5m])</text>
+
+                <circle cx="64" cy="52" r="6" fill="#f43f5e"/>
+                <text x="64" y="22" text-anchor="middle" fill="#fda4af" font-size="9.5" font-weight="700" font-family="sans-serif">t=0: Ataque 2</text>
+
+                <circle cx="195" cy="52" r="5" fill="#10b981"/>
+                <text x="195" y="88" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700" font-family="sans-serif">t=2m: Botão Verde (segue FIRING)</text>
+
+                <circle cx="350" cy="52" r="6" fill="#38bdf8"/>
+                <text x="350" y="22" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700" font-family="sans-serif">t=5m: Janela expira</text>
+              </svg>
+              <p style="font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 0; line-height: 1.45;">
+                Como <code class="inline">increase(...[5m])</code> olha os últimos 5 minutos, o alerta permanece <strong>FIRING</strong> mesmo após rodar a Esteira Normal — garantindo o registro da violação recente.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: RODADA 3 (SBOM & REGO V1) ==================== -->
+    <section class="slide" data-title="10. Rodada 3: Supply Chain Security & SBOM (Rego v1)" data-notes="Dica: Nas Trilhas 2 e 3, politicas/ é lida ao vivo via opa eval — não é necessário reconstruir containers após editar sbom_policy.rego.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow purple">Rodada 3 • Supply Chain Security (OPA / Rego v1) • 2,0 Pontos</span>
+          <h2 class="slide-title">O Artefato Sem Etiqueta de Origem (SBOM)</h2>
+          <p class="slide-subtitle">Exija a <strong>"tabela nutricional"</strong> das dependências de software antes de autorizar qualquer deploy em produção.</p>
+        </div>
+
+        <div class="grid-12-8" style="align-items: stretch;">
+          <!-- Interactive Gate Simulator -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🛂 Portão OPA / Rego v1 (<code class="inline">opa eval</code>)</h3>
+              <span class="eyebrow green">Leitura ao Vivo (Sem Rebuild!)</span>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
+              <span style="font-size: 13px; color: var(--text-secondary);">Simular estado da política no Ataque 3:</span>
+              <div class="tab-bar">
+                <button class="tab-trigger red-active active" onclick="toggleSbomDemo(false, this)">Antes da Defesa</button>
+                <button class="tab-trigger green-active" onclick="toggleSbomDemo(true, this)">Após Defesa 3</button>
+              </div>
+            </div>
+
+            <div id="sbomSimOutput" class="code-box" style="border-color: var(--red-border); padding: 14px;">
+              <div style="color: var(--amber-main); font-weight: 700; margin-bottom: 4px;">[Chapéu Preto] Executando: Ataque 3 — Publicar Pacote sem SBOM...</div>
+              <div style="color: var(--red-main); font-weight: 700;">⚠️ FALHA DE GOVERNANÇA: Pacote promovido para produção SEM etiqueta SBOM!</div>
+              <div style="color: var(--text-muted); font-size: 11.5px; margin-top: 4px;">Risco: Dependências transitivas desconhecidas (CVEs ocultas / ataques de supply chain) entram sem rastreabilidade.</div>
+            </div>
+
+            <ul class="clean-list" style="margin-top: 12px;">
+              <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">1</span><span><strong>Ataque 3:</strong> Clique em <em>"Ataque 3: Publicar Pacote sem SBOM"</em> e observe a promoção sem bloqueio.</span></li>
+              <li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">2</span><span><strong>Defesa 3:</strong> Abra <code class="inline">politicas/sbom_policy.rego</code> e habilite a flag booleana que exige SBOM válido.</span></li>
+              <li><span class="bullet-badge" style="background: var(--green-soft); color: var(--green-main);">3</span><span><strong>Validação Imediata:</strong> Na Trilha 1, ligue a chave <em>Defesa 3</em>. Nas Trilhas 2/3, <strong>não precisa reiniciar</strong> — repita o Ataque 3 e confirme o bloqueio!</span></li>
+            </ul>
+          </div>
+
+          <!-- Real Rego Code Snippet + Analogy -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card purple-card">
+              <div class="code-label">
+                <span style="color: var(--purple-main); font-weight: 700;">📄 politicas/sbom_policy.rego (O que inspecionar)</span>
+              </div>
+              <pre class="code-box" style="margin: 0;">import rego.v1
+
+<span class="hl-amber"># Localize a regra de exigência de SBOM no arquivo</span>
+<span class="hl-muted"># e ative o bloqueio quando sbom.present == false.</span>
+
+<span class="hl-muted"># Mensagem esperada no bloqueio:</span>
+<span class="hl-muted"># "BLOQUEIO DE COMPLIANCE: Artefato rejeitado por ausência de SBOM válido."</span></pre>
+            </div>
+
+            <div class="card" style="background: linear-gradient(160deg, rgba(168,85,247,0.09), rgba(15,23,42,0.86));">
+              <h3 class="card-title" style="color: var(--purple-main); margin-bottom: 8px;">🥫 Por que o SBOM é a "Tabela Nutricional"?</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                Assim como o rótulo de um alimento lista cada ingrediente para alertar sobre alergênicos, o <strong>SBOM (Software Bill of Materials)</strong> inventaria todas as bibliotecas diretas e transitivas do pacote. Diante de uma CVE crítica (ex.: Log4Shell), a equipe sabe em segundos onde agir e bloqueia artefatos sem origem comprovada.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: DOSSIÊ & REGULAÇÃO ==================== -->
+    <section class="slide" data-title="11. Dossiê SHA-256 & Mapeamento Regulatório" data-notes="Dica: Sempre que editar qualquer arquivo de configuração após gerar o dossiê, execute gerar_dossie.py novamente.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow green">Auditoria &amp; Conformidade • 2,0 Pontos</span>
+          <h2 class="slide-title">Dossiê Criptográfico (SHA-256) &amp; Tabela Regulatória</h2>
+          <p class="slide-subtitle">Consolide as evidências técnicas em artefatos auditáveis e conecte cada controle às normas exigidas.</p>
+        </div>
+
+        <div class="grid-8-12" style="align-items: stretch;">
+          <div class="card green-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 class="card-title" style="color: var(--green-main); margin-bottom: 10px;">1. Gerar Dossiê e Manifesto</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.48; margin: 0 0 10px;">
+                Funciona com a stack Docker ativa ou em modo offline (Trilha 1):
+              </p>
+              <div class="code-box">
+                <div class="code-label">
+                  <span>Terminal (Raiz do Projeto)</span>
+                  <button class="copy-btn" onclick="copyCode(this, 'python politicas/gerar_dossie.py')">Copiar</button>
+                </div>
+                <code>python politicas/gerar_dossie.py</code>
+              </div>
+
+              <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="padding: 10px 12px; border-radius: 10px; background: rgba(5,8,16,0.65); border: 1px solid var(--green-border);">
+                  <div style="font-family: var(--font-mono); font-size: 12px; color: var(--green-main); font-weight: 700;">📦 dist/dossie_compliance.json</div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Status <code class="inline">CONFORME</code> dos 3 controles, timestamp UTC e snapshot da stack.</div>
+                </div>
+                <div style="padding: 10px 12px; border-radius: 10px; background: rgba(5,8,16,0.65); border: 1px solid var(--blue-border);">
+                  <div style="font-family: var(--font-mono); font-size: 12px; color: var(--blue-main); font-weight: 700;">🔐 dist/MANIFEST.sha256</div>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Hashes SHA-256 de integridade (cadeia de custódia).</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px; font-size: 11.5px; color: var(--amber-main);">
+              ⚠️ Editou algum arquivo depois? Rode <code class="inline">gerar_dossie.py</code> novamente!
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom: 10px;">2. Tabela Regulatória (Seção 4 de <code class="inline">docs/TEMPLATE_RELATORIO</code>)</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Controle Técnico</th>
+                  <th>Norma / Regulação</th>
+                  <th>O que Você Deve Comprovar no Relatório</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Mascaramento PII/Token</strong> (<code class="inline">scrub_pii</code>)</td>
+                  <td><span class="hl-blue">LGPD</span> &amp; <span class="hl-blue">PCI-DSS Req. 10</span></td>
+                  <td>Qual trecho de log no Loki prova o mascaramento sem perder <code class="inline">trace_id</code> nem o canal <code class="inline">audit</code>?</td>
+                </tr>
+                <tr>
+                  <td><strong>Prova negativa (<code class="inline">!~</code>) &amp; Alerta Imediato</strong></td>
+                  <td><span class="hl-amber">Resolução CMN 4.893</span> &amp; <span class="hl-amber">ISO/IEC 27001</span></td>
+                  <td>Qual consulta TraceQL isolou o bypass, qual foi o <code class="inline">trace_id</code> infrator e o status no Prometheus?</td>
+                </tr>
+                <tr>
+                  <td><strong>Bloqueio sem SBOM</strong> (Rego v1)</td>
+                  <td><span class="hl-purple">Supply Chain</span> / <span class="hl-purple">CMN 4.893</span> / <span class="hl-purple">ISO 27001</span></td>
+                  <td>Como a política Rego v1 passou a responder no Ataque 3 após sua edição?</td>
+                </tr>
+                <tr>
+                  <td><strong>Dossiê JSON + Manifesto SHA-256</strong></td>
+                  <td><span class="hl-green">Cadeia de Custódia &amp; Auditoria</span></td>
+                  <td>Quais hashes/status constam em <code class="inline">dist/dossie_compliance.json</code> e <code class="inline">dist/MANIFEST.sha256</code>?</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: TRILHA 3 (GITHUB ACTIONS) ==================== -->
+    <section class="slide" data-title="12. Extra Trilha 3: Esteira Automatizada no GitHub Actions" data-notes="Dica: Na Trilha 3, lembre-se de commitar dist/ e o TEMPLATE_RELATORIO preenchido antes do git push.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow purple">Exclusivo Trilha 3 • Automação Contínua (CI/CD)</span>
+          <h2 class="slide-title">Ativando o Portão Automatizado no GitHub Actions</h2>
+          <p class="slide-subtitle">O workflow valida sua política Rego v1 e o relatório automaticamente a cada <code class="inline">git push</code>.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card purple-card">
+            <h3 class="card-title" style="color: var(--purple-main); margin-bottom: 12px;">Passo a Passo da Trilha 3</h3>
+            <ul class="clean-list">
+              <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">1</span><span>Conclua toda a <strong>Trilha 2</strong> e gere <code class="inline">dist/dossie_compliance.json</code> + <code class="inline">dist/MANIFEST.sha256</code>.</span></li>
+              <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">2</span><span>Preencha e salve o <code class="inline">TEMPLATE_RELATORIO.md</code> (ou <code class="inline">.docx</code>) sem marcadores pendentes.</span></li>
+              <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">3</span><span>Abra <code class="inline">.github/workflows/observability_gate.yml</code>, remova <code class="inline"># TODO (Trilha 3)</code> e descomente o step de validação (<code class="inline">opa eval</code> + <code class="inline">selfcheck.py --trilha 3</code>).</span></li>
+              <li><span class="bullet-badge" style="background: var(--purple-soft); color: var(--purple-main);">4</span><span>Faça <code class="inline">git push</code> para repositório público (incluindo <code class="inline">dist/</code>!) e cole o link da execução verde no relatório.</span></li>
+            </ul>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card blue-card">
+              <div class="code-label">
+                <span>📄 .github/workflows/observability_gate.yml &amp; Git Push</span>
+                <button class="copy-btn" onclick="copyCode(this, 'git add dist/ docs/TEMPLATE_RELATORIO.* observability/ politicas/ .github/\ngit commit -m &quot;feat: fechamento controles observabilidade e supply chain&quot;\ngit push')">Copiar Git</button>
+              </div>
+              <pre class="code-box" style="margin: 0;"><span class="hl-purple"># Em .github/workflows/observability_gate.yml:</span>
+<span class="hl-muted"># Localize o bloco comentado da Trilha 3, remova o TODO</span>
+<span class="hl-muted"># e ative o step que valida a política Rego e o selfcheck.</span>
+
+<span class="hl-muted"># No terminal, inclua dist/ e o relatório no commit:</span>
+git add dist/ docs/TEMPLATE_RELATORIO.* observability/ politicas/ .github/
+git commit -m "feat: fechamento controles observabilidade e supply chain"
+git push</pre>
+            </div>
+
+            <div class="card amber-card" style="padding: 14px 18px;">
+              <div style="font-weight: 700; font-size: 13px; color: var(--amber-main); margin-bottom: 3px;">🚨 Atenção ao Link do GitHub Actions</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45;">
+                Após colar a URL da execução verde no cabeçalho de <code class="inline">docs/TEMPLATE_RELATORIO</code>, rode <code class="inline">python selfcheck.py --trilha 3</code> localmente antes de gerar o <code class="inline">.zip</code> final.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: TROUBLESHOOTING AO VIVO ==================== -->
+    <section class="slide" data-title="13. Guia Rápido de Troubleshooting (Destrave em 30s)" data-notes="Dica: Consulte estes 6 cenários antes de travar: quase todos os erros comuns têm solução em segundos.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow amber">Prevenção de Bloqueios</span>
+          <h2 class="slide-title">Guia Rápido de Troubleshooting (Destrave em 30s)</h2>
+          <p class="slide-subtitle">Encontrou algum comportamento inesperado? Confira a causa e a solução imediata abaixo.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow amber">1. Prometheus</span>
+              <span style="font-size: 16px;">🔥</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"Rodei a esteira verde, mas segue FIRING!"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Esperado:</strong> A janela deslizante <code class="inline">[5m]</code> ainda enxerga o Ataque 2 recente. O alerta zera sozinho após 5 minutos sem novos bypasses.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow blue">2. Grafana Tempo</span>
+              <span style="font-size: 16px;">⏳</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"Busca voltou vazia ou ID com 31 dígitos"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Solução:</strong> Aguarde ~10s após clicar no botão e clique em <em>Run query</em>. Se o ID tiver 31 dígitos, é apenas zero à esquerda suprimido no JSON de busca.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow red">3. Hash Divergente</span>
+              <span style="font-size: 16px;">🔐</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"selfcheck deu Hash divergente no manifesto"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Solução:</strong> Você editou um arquivo depois de gerar o dossiê. Rode <code class="inline">python politicas/gerar_dossie.py</code> novamente e depois o <code class="inline">selfcheck.py</code>.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow purple">4. Relatório</span>
+              <span style="font-size: 16px;">📝</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"Aviso de placeholder pendente no selfcheck"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Solução:</strong> Dê <code class="inline">Ctrl+F</code> no relatório (inclusive na tabela da Seção 4) procurando por <code class="inline">&lt;&lt;PREENCHA_AQUI&gt;&gt;</code>, <code class="inline">TODO</code> ou <code class="inline">[...]</code>.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow green">5. PC sem Python</span>
+              <span style="font-size: 16px;">💻</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"Trilha 1 sem Python instalado no trabalho"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Sem penalidade:</strong> Conforme o <code class="inline">README.md</code>, entregue os 3 arquivos de configuração editados + o <code class="inline">docs/TEMPLATE_RELATORIO.docx</code> completo.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="eyebrow amber">6. Conflito Docker</span>
+              <span style="font-size: 16px;">🐳</span>
+            </div>
+            <h3 class="card-title" style="font-size: 0.98rem; margin-bottom: 6px;">"Porta 8080/3000 ocupada ou RAM cheia"</h3>
+            <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              <strong>Solução:</strong> Rode <code class="inline">docker compose down -v</code> na pasta de labs anteriores ou ative a <strong>Aterrissagem Segura</strong> migrando para a Trilha 1.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: RUBRICA, SELFCHECK & CHECKLIST ==================== -->
+    <section class="slide" data-title="14. Rubrica (10,0 pts), Selfcheck & Checklist do .zip" data-notes="Dica: Rode python selfcheck.py --trilha <1|2|3> antes de compactar o .zip e confira se não sobrou nenhum marcador <<PREENCHA_AQUI>>.">
+      <div class="slide-inner">
+        <div>
+          <span class="eyebrow green">Validação &amp; Entrega Final</span>
+          <h2 class="slide-title">Rubrica (10,0 Pontos), <code class="inline">selfcheck.py</code> e Checklist do <code class="inline">.zip</code></h2>
+          <p class="slide-subtitle">Valide tudo antes de compactar sua entrega e confira cada item abaixo.</p>
+        </div>
+
+        <div class="grid-2" style="align-items: stretch;">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="card" style="padding: 18px 20px;">
+              <h3 class="card-title" style="margin-bottom: 10px;">📊 Distribuição da Nota (10,0 Pontos)</h3>
+              <div style="display: flex; flex-direction: column; gap: 9px; font-size: 12.5px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>1. Rodada 1:</strong> Privacidade &amp; Logs (<code class="inline">scrub_pii</code>)</span><span class="hl-blue">2,5 pts</span></div>
+                  <div style="height:7px; border-radius:99px; background:rgba(148,163,184,0.15);"><div style="width:25%; height:100%; border-radius:99px; background:var(--blue-main);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>2. Rodada 2:</strong> TraceQL (<code class="inline">!~</code>) &amp; Alerta Calibrado</span><span class="hl-amber">2,5 pts</span></div>
+                  <div style="height:7px; border-radius:99px; background:rgba(148,163,184,0.15);"><div style="width:25%; height:100%; border-radius:99px; background:var(--amber-main);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>3. Rodada 3:</strong> Política SBOM (OPA / Rego v1)</span><span class="hl-purple">2,0 pts</span></div>
+                  <div style="height:7px; border-radius:99px; background:rgba(148,163,184,0.15);"><div style="width:20%; height:100%; border-radius:99px; background:var(--purple-main);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>4. Dossiê &amp; Regulação:</strong> JSON + SHA-256 + Tabela</span><span class="hl-green">2,0 pts</span></div>
+                  <div style="height:7px; border-radius:99px; background:rgba(148,163,184,0.15);"><div style="width:20%; height:100%; border-radius:99px; background:var(--green-main);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:3px;"><span><strong>5. Clareza &amp; Validação:</strong> Relatório limpo + <code class="inline">selfcheck.py</code></span><span style="color:#f8fafc; font-weight:700;">1,0 pt</span></div>
+                  <div style="height:7px; border-radius:99px; background:rgba(148,163,184,0.15);"><div style="width:10%; height:100%; border-radius:99px; background:#f8fafc;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card blue-card" style="padding: 16px 20px;">
+              <div class="code-label">
+                <span>Validador Pré-Entrega (Substitua 1 por 2 ou 3 conforme trilha)</span>
+                <button class="copy-btn" onclick="copyCode(this, 'python selfcheck.py --trilha 1')">Copiar</button>
+              </div>
+              <pre class="code-box" style="margin: 0;">$ python selfcheck.py --trilha 1
+=== RESUMO DE ENTREGA — TRILHA 1 ===
+Status Geral: <span class="hl-green">APROVADO PARA ENVIO</span>
+[OK] Relatorio presente | Sem placeholders pendentes
+[OK] TraceQL com prova negativa (!~)
+[OK] Rodada 1, Rodada 2, Rodada 3 e MANIFEST.sha256
+<span class="hl-muted"># Trilha 3 também valida o Workflow CI (8 checagens).</span></pre>
+            </div>
+          </div>
+
+          <div class="card green-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-header">
+                <h3 class="card-title" style="color: var(--green-main);">📦 Checklist Interativo do <code class="inline">.zip</code> Final</h3>
+                <span id="checkCount" class="eyebrow green">0 / 6 prontos</span>
+              </div>
+              <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 10px;">Marque cada item antes de compactar sua entrega:</p>
+              <div style="display: flex; flex-direction: column; gap: 7px;" id="zipChecklist">
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span><code class="inline">docs/TEMPLATE_RELATORIO.md</code> ou <code class="inline">.docx</code> (troque todos os <code class="inline">&lt;&lt;PREENCHA_AQUI&gt;&gt;</code>; use <code class="inline">N/A</code> se não aplicável)</span>
+                </div>
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span><code class="inline">observability/otel-collector-config.yaml</code> (com <code class="inline">scrub_pii</code>)</span>
+                </div>
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span><code class="inline">observability/alert-rules.yml</code> (alerta calibrado)</span>
+                </div>
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span><code class="inline">politicas/sbom_policy.rego</code> (bloqueio SBOM ativo)</span>
+                </div>
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span>Pasta <code class="inline">dist/</code> (<code class="inline">dossie_compliance.json</code> + <code class="inline">MANIFEST.sha256</code>)</span>
+                </div>
+                <div class="check-item" onclick="toggleCheck(this)">
+                  <span class="check-box">✓</span>
+                  <span><code class="inline">resumo_entrega.txt</code> gerado pelo <code class="inline">selfcheck.py</code></span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle); font-size: 11.5px; color: var(--text-muted);">
+              🧹 Trilhas 2/3: encerre com <code class="inline">docker compose down -v</code> • Trilha 3: não esqueça de commitar <code class="inline">dist/</code> + <code class="inline">docs/TEMPLATE_RELATORIO</code> no Git.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span>💡 Dicas Rápidas da Missão</span>
+      <button class="copy-btn" onclick="toggleNotes()">Fechar (N)</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- Bottom Navigation Dock -->
+  <nav class="nav-dock" aria-label="Navegação de slides">
+    <button class="nav-arrow" id="btnPrev" title="Slide Anterior (←)">←</button>
+    <div class="dots-wrap" id="dotsWrap"></div>
+    <span class="slide-counter" id="slideCounter">1 / 14</span>
+    <button class="nav-arrow" id="btnNext" title="Próximo Slide (→)">→</button>
+  </nav>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div style="max-width: 1200px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="margin: 0; font-size: 1.4rem;">Índice da Apresentação — 14 Slides</h2>
+      <button class="hud-btn" onclick="toggleOverview()">✕ Fechar (G ou Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsWrap = document.getElementById('dotsWrap');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressFill = document.getElementById('progressFill');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesBody = document.getElementById('notesBody');
+    const btnNotes = document.getElementById('btnNotes');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const btnOverview = document.getElementById('btnOverview');
+
+    let currentIdx = 0;
+
+    slides.forEach((slide, idx) => {
+      const dot = document.createElement('button');
+      dot.className = 'nav-dot' + (idx === 0 ? ' active' : '');
+      dot.title = slide.dataset.title || `Slide ${idx + 1}`;
+      dot.addEventListener('click', () => goToSlide(idx));
+      dotsWrap.appendChild(dot);
+
+      const ovCard = document.createElement('div');
+      ovCard.className = 'overview-card' + (idx === 0 ? ' current' : '');
+      ovCard.innerHTML = `
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--blue-main); margin-bottom: 4px;">SLIDE ${String(idx + 1).padStart(2, '0')}</div>
+        <div style="font-weight: 700; font-size: 13.5px; color: var(--text-primary); line-height: 1.35;">${slide.dataset.title}</div>
+      `;
+      ovCard.addEventListener('click', () => {
+        goToSlide(idx);
+        toggleOverview(false);
+      });
+      overviewGrid.appendChild(ovCard);
+    });
+
+    const dots = Array.from(dotsWrap.querySelectorAll('.nav-dot'));
+    const ovCards = Array.from(overviewGrid.querySelectorAll('.overview-card'));
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[currentIdx].classList.remove('active');
+      dots[currentIdx].classList.remove('active');
+      ovCards[currentIdx].classList.remove('current');
+
+      currentIdx = idx;
+
+      slides[currentIdx].classList.add('active');
+      slides[currentIdx].scrollTop = 0;
+      dots[currentIdx].classList.add('active');
+      ovCards[currentIdx].classList.add('current');
+
+      slideCounter.textContent = `${currentIdx + 1} / ${slides.length}`;
+      progressFill.style.width = `${((currentIdx + 1) / slides.length) * 100}%`;
+      btnPrev.disabled = currentIdx === 0;
+      btnNext.disabled = currentIdx === slides.length - 1;
+      notesBody.textContent = slides[currentIdx].dataset.notes || '';
+    }
+
+    btnPrev.addEventListener('click', () => goToSlide(currentIdx - 1));
+    btnNext.addEventListener('click', () => goToSlide(currentIdx + 1));
+
+    function toggleNotes(force) {
+      const nextState = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+      notesDrawer.classList.toggle('open', nextState);
+      btnNotes.classList.toggle('active', nextState);
+    }
+
+    function toggleOverview(force) {
+      const nextState = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+      overviewModal.classList.toggle('open', nextState);
+      btnOverview.classList.toggle('active', nextState);
+    }
+
+    btnNotes.addEventListener('click', () => toggleNotes());
+    btnOverview.addEventListener('click', () => toggleOverview());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goToSlide(currentIdx + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentIdx - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slides.length - 1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleOverview();
+      } else if (e.key === 'Escape') {
+        toggleOverview(false);
+        toggleNotes(false);
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 55) {
+        if (diff < 0) goToSlide(currentIdx + 1);
+        else goToSlide(currentIdx - 1);
+      }
+    }, { passive: true });
+
+    function switchTab(group, target, btn) {
+      const parent = btn.closest('.slide-inner');
+      parent.querySelectorAll('.tab-trigger').forEach(b => {
+        if (b.getAttribute('onclick')?.includes(`'${group}'`)) b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      document.querySelectorAll(`[id^="${group}-"]`).forEach(panel => {
+        panel.classList.toggle('active', panel.id === `${group}-${target}`);
+      });
+    }
+
+    function copyCode(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    }
+
+    const archInfo = {
+      esteira: {
+        badge: 'PORTAL & POLICY ENGINE',
+        title: 'esteira-app (:8080) + OPA/Rego v1',
+        desc: 'Portal web Flask (python:3.12-slim + opa:1.4.2-static). Monta ./politicas como volume :ro e executa opa eval --stdin-input ao vivo na Rodada 3 sem rebuild.',
+        points: [
+          'Inicializa contadores OTel em 0 no boot (service.instance.id="esteira-app-01").',
+          'Dispara os 4 cenários: Normal, Ataque 1, Ataque 2 e Ataque 3.',
+          'Expõe /health consultado pelo script gerar_dossie.py.'
+        ]
+      },
+      otel: {
+        badge: 'PONTO CENTRAL DE TELEMETRIA',
+        title: 'otel-collector (:4317 / :4318 / :8889)',
+        desc: 'Recebe traces, métricas e logs OTLP. Na Rodada 1, ativamos transform/scrub_pii no pipeline logs para mascarar CPF e api_token antes da persistência.',
+        points: [
+          'Arquivo: observability/otel-collector-config.yaml.',
+          'Preserva trace_id e o canal dedicado channel="audit".',
+          'Exige docker compose restart otel-collector após edição.'
+        ]
+      },
+      loki: {
+        badge: 'LOGS & DERIVED FIELDS',
+        title: 'Grafana Loki (:3100)',
+        desc: 'Ingestão nativa via /otlp com structured metadata. Na Rodada 1, usamos LogQL ({service_name="esteira-cicd"} | json) para comprovar o mascaramento (***).',
+        points: [
+          'Correlacionado ao Tempo via Derived Fields (trace_id -> Trace).',
+          'Conformidade direta com LGPD e PCI-DSS Req. 10.'
+        ]
+      },
+      tempo: {
+        badge: 'TRACING DISTRIBUÍDO',
+        title: 'Grafana Tempo (:3200)',
+        desc: 'Armazena os traces completos da esteira e alimenta métricas RED/Service Graph. Na Rodada 2, usamos TraceQL com prova negativa (!~) para isolar deploys sem SAST.',
+        points: [
+          'Waterfall evidencia a ausência do span security.sast_scan.',
+          'Permite copiar o trace_id infrator para o TEMPLATE_RELATORIO.'
+        ]
+      },
+      prometheus: {
+        badge: 'MÉTRICAS & ALERTAS',
+        title: 'Prometheus (:9090)',
+        desc: 'Faz scrape em :8889 a cada 5s e avalia observability/alert-rules.yml. Na Rodada 2, calibramos o limiar e o tempo de espera do alerta ComplianceGateBypassed.',
+        points: [
+          'Painel de alertas em http://localhost:9090/alerts.',
+          'Exige docker compose restart prometheus após edição.'
+        ]
+      },
+      grafana: {
+        badge: 'PAINEL UNIFICADO',
+        title: 'Grafana (:3000)',
+        desc: 'Login anônimo Admin já liberado, datasources correlacionados e dashboard painel_projeto_final.json (UID projeto-final-obs) pré-carregado.',
+        points: [
+          'Dashboard em http://localhost:3000/d/projeto-final-obs.',
+          'Fielmente espelhado no simulador HTML offline.'
+        ]
+      }
+    };
+
+    function selectArch(key) {
+      const data = archInfo[key];
+      if (!data) return;
+      document.getElementById('archDetailBox').innerHTML = `
+        <div class="card-header">
+          <h3 class="card-title" style="color: var(--blue-main);">${data.title}</h3>
+          <span class="eyebrow blue">${data.badge}</span>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 12px;">${data.desc}</p>
+        <ul class="clean-list">
+          ${data.points.map((p, i) => `<li><span class="bullet-badge" style="background: var(--blue-soft); color: var(--blue-main);">${i + 1}</span><span>${p}</span></li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function toggleSbomDemo(enforced, btn) {
+      btn.parentElement.querySelectorAll('.tab-trigger').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const out = document.getElementById('sbomSimOutput');
+      if (!enforced) {
+        out.style.borderColor = 'var(--red-border)';
+        out.innerHTML = `
+          <div style="color: var(--amber-main); font-weight: 700; margin-bottom: 4px;">[Chapéu Preto] Executando: Ataque 3 — Publicar Pacote sem SBOM...</div>
+          <div style="color: var(--red-main); font-weight: 700;">⚠️ FALHA DE GOVERNANÇA: Pacote promovido para produção SEM etiqueta SBOM!</div>
+          <div style="color: var(--text-muted); font-size: 11.5px; margin-top: 4px;">Risco: Dependências transitivas desconhecidas (CVEs ocultas / ataques de supply chain) entram sem rastreabilidade.</div>
+        `;
+      } else {
+        out.style.borderColor = 'var(--green-border)';
+        out.innerHTML = `
+          <div style="color: var(--blue-main); font-weight: 700; margin-bottom: 4px;">[Chapéu Azul] Repetindo: Ataque 3 — Publicar Pacote sem SBOM...</div>
+          <div style="color: var(--green-main); font-weight: 700;">🛡️ BLOQUEIO DE COMPLIANCE: Artefato rejeitado por ausência de SBOM válido.</div>
+          <div style="color: var(--text-muted); font-size: 11.5px; margin-top: 4px;">Política Rego v1 aplicada ao vivo via opa eval! Nenhum artefato sem procedência chega em produção.</div>
+        `;
+      }
+    }
+
+    function toggleCheck(el) {
+      el.classList.toggle('checked');
+      const total = document.querySelectorAll('#zipChecklist .check-item').length;
+      const done = document.querySelectorAll('#zipChecklist .check-item.checked').length;
+      document.getElementById('checkCount').textContent = `${done} / ${total} prontos`;
+    }
+
+    goToSlide(0);
+  </script>
+</body>
+</html>

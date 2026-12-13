@@ -1,0 +1,32 @@
+name: Observability and Supply Chain Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  compliance-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OPA static binary
+        run: |
+          curl -sSL -o /usr/local/bin/opa https://openpolicyagent.org/downloads/v1.4.2/opa_linux_amd64_static
+          chmod +x /usr/local/bin/opa
+          opa version
+
+      # TODO (Trilha 3): descomente este step abaixo após concluir a Trilha 2 e commitar dist/ + docs/TEMPLATE_RELATORIO
+      # - name: Validar politica Rego v1 e entrega completa (Trilha 3)
+      #   run: |
+      #     DENY_COUNT=$(echo '{"sbom": {"present": false}}' | opa eval --format raw --data politicas/sbom_policy.rego --stdin-input 'count(data.cicd.supplychain.deny)')
+      #     echo "Politica Rego retornou $DENY_COUNT bloqueio(s) para artefato sem SBOM."
+      #     test "$DENY_COUNT" -ge 1
+      #     python selfcheck.py --trilha 3
