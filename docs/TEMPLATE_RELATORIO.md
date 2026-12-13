@@ -13,16 +13,17 @@
 1. **O que você observou no Loki ao executar o Ataque 1 antes da correção?**
 
 <code>
-   2026-12-13 15:33:37.058 INFO {
+   2026-12-13 16:01:42.582 info {
 
-  "timestamp": "2026-12-13T18:33:37.057Z",
+  "timestamp": "2026-12-13T19:01:42.581Z",
 
   "level": "INFO",
 
   "channel": "app",
 
-  "trace_id": "4c6bdb353a9a7a0caf551dcd31dae6c4",
-
+  "trace_id": 
+  "13592a1053554f5b2429d1a666e1a7b8",
+  
   "event": "payment_request",
 
   "cpf": "123.456.789-00",
