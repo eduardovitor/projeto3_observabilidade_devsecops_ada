@@ -93,17 +93,21 @@ increase(cicd_gate_bypass_total[5m]) > 0.
 
 for: 0m
 
-`cicd_gate_bypass_total` representa o total acumulado de vezes que algum gate (trava de qualidade, segurança, aprovação, testes, etc.) de CI/CD foi ignorado ou contornado (bypass). O increase calcula o aumento da métrica nos últimos cinco minutos (5m) e a condição > 0 disparará o alarme sempre que houver pelo menos 1 ocorrência dentro do intervalo definido (5m). Já o `for: 0m`, o for é um parâmetro para definir o tempo de espera/persistência antes que uma condição verdadeira mude de estado Pending (pendente) para Firing (disparado). Quando o valor de for é 0, isso significa disparo imediato; assim que a expressão increase(...) > 0 for avaliada como verdadeira na primeira coleta/avaliação, o alerta já entra em estado Firing e é enviado para o roteamento de notificações (Slack, PagerDuty, e-mail, SIEM, etc.), sem aguardar confirmação em ciclos seguintes.
+`cicd_gate_bypass_total` representa o total acumulado de vezes que algum gate (trava de qualidade, segurança, aprovação, testes, etc.) de CI/CD foi ignorado ou contornado (bypass). O increase calcula o aumento da métrica nos últimos cinco minutos (5m) e a condição > 0 disparará o alarme sempre que houver pelo menos 1 ocorrência dentro do intervalo definido (5m). Já no que se refere a `for: 0m`, o for é um parâmetro para definir o tempo de espera/persistência antes que uma condição verdadeira mude de estado Pending (pendente) para Firing (disparado). Quando o valor de for é 0, isso significa disparo imediato; assim que a expressão increase(...) > 0 for avaliada como verdadeira na primeira coleta/avaliação, o alerta já entra em estado Firing e é enviado para o roteamento de notificações (Slack, PagerDuty, e-mail, SIEM, etc.), sem aguardar confirmação em ciclos seguintes.
 
 ---
 
 ## 3. Rodada 3 — O Artefato Sem Etiqueta de Origem (Supply Chain & SBOM)
 
 1. **Qual alteração foi aplicada em `politicas/sbom_policy.rego` e qual mensagem apareceu ao repetir o Ataque 3?**
-   <<PREENCHA_AQUI>>
+
+A alteração aplicada foi ativar a obrigatoriedade de se ter um arquivo SBOM antes do deploy.
+
+![Resultado do bloqueio do ataque pós configuração do SBOM](prints/ataque_pos_politicaSBOM.png)
 
 2. **Por que exigir um SBOM ("tabela nutricional" do software) antes do deploy reduz riscos na cadeia de suprimentos?**
-   <<PREENCHA_AQUI>>
+
+SBOM (Software Bill of Materials) antes do deploy é um controle de qualidade e rastreabilidade no pipeline de entrega. Em vez de descobrir o que está rodando em produção apenas após um incidente, a equipe passa a saber exatamente o que entra no ambiente antes mesmo de publicar. Ele pode ajudar em diversas situações como, por exemplo, em uma situação de vulnerabilidade de uma dependência, ele permite consultar rapidamente quais aplicações e versões em produção contêm o componente afetado, sem depender de buscas manuais. Outra situação possível é atacantes tentando mudar o processo de build da aplicação, o SBOM ajuda verificar se o pacote implantado corresponde ao que foi de fato compilado e aprovado, dificultando substituições ou adulterações silenciosas.
 
 ---
 
