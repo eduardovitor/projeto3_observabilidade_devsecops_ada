@@ -115,10 +115,11 @@ SBOM (Software Bill of Materials) antes do deploy é um controle de qualidade e 
 
 | Controle Técnico Implementado | Norma / Regulação Associada | Evidência Gerada na Sua Entrega |
 | :--- | :--- | :--- |
-| Mascaramento de CPF e chave de API no Collector | LGPD e PCI-DSS Req. 10 | <<PREENCHA_AQUI>> |
-| Detecção de pulo de etapa (`!~`) e alerta imediato (`for: 0m`) | Resolução CMN 4.893 e ISO/IEC 27001 | <<PREENCHA_AQUI>> |
-| Bloqueio automático de artefato sem SBOM em Rego v1 | Supply Chain / CMN 4.893 / ISO/IEC 27001 | <<PREENCHA_AQUI>> |
-| Consolidação em `dist/dossie_compliance.json` + `dist/MANIFEST.sha256` | Cadeia de Custódia e Auditoria Contínua | <<PREENCHA_AQUI>> |
+| Mascaramento de CPF e chave de API no Collector | LGPD e PCI-DSS Req. 10 | observability/otel-collector-config.yaml, adição do processor transform/scrub_pii |
+| Detecção de pulo de etapa (`!~`) e alerta imediato (`for: 0m`) | Resolução CMN 4.893 e ISO/IEC 27001 | observability/alert-rules.yml, alerta ComplianceGateBypassed, consulta TraceQL { name = "security.sast_scan" } !~ { resource.service.name = "esteira-cicd" && name = "deploy.production" }, adição de increase(cicd_gate_bypass_total[5m]) > 0 e for 0m    |
+| Bloqueio automático de artefato sem SBOM em Rego v1 | Supply Chain / CMN 4.893 / ISO/IEC 27001 | politicas/sbom_policy.rego, adição de require_sbom := true |
+| Consolidação em `dist/dossie_compliance.json` + `dist/MANIFEST.sha256` | Cadeia de Custódia e Auditoria Contínua | dossie_compliance.json e MANIFEST.sha256 gerados a partir de python politicas/gerar_dossie.py
+ |
 
 ---
 
