@@ -125,8 +125,8 @@ SBOM (Software Bill of Materials) antes do deploy é um controle de qualidade e 
 
 ## 5. Checklist Final Antes de Enviar o `.zip`
 
-- `[ ]` `observability/otel-collector-config.yaml` corrigido
-- `[ ]` `observability/alert-rules.yml` corrigido
-- `[ ]` `politicas/sbom_policy.rego` corrigido
-- `[ ]` `dist/dossie_compliance.json` e `dist/MANIFEST.sha256` gerados por `python politicas/gerar_dossie.py`
-- `[ ]` `python selfcheck.py --trilha <1|2|3>` executado com sucesso e `resumo_entrega.txt` incluído
+- `[X]` `observability/otel-collector-config.yaml` corrigido
+- `[X]` `observability/alert-rules.yml` corrigido
+- `[X]` `politicas/sbom_policy.rego` corrigido
+- `[X]` `dist/dossie_compliance.json` e `dist/MANIFEST.sha256` gerados por `python politicas/gerar_dossie.py`
+- `[X]` `python selfcheck.py --trilha <1|2|3>` executado com sucesso e `resumo_entrega.txt` incluído
